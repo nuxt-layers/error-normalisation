@@ -1,0 +1,35 @@
+# Error Normalisation public contract
+
+Package: @nuxt-layers/error-normalisation, initial version 0.1.0. ESM TypeScript source entry point; Node 26 with native type stripping or a TypeScript-aware consumer. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser bundler compatibility is not yet verified.
+
+Install from the accepted repository master following the governing dependency policy. During candidate acceptance use the exact candidate commit.
+
+```ts
+import { normaliseError, type Catalogue } from '@nuxt-layers/error-normalisation'
+const catalogue: Catalogue = {
+  schemaVersion: 1, source: 'orders', revision: '1',
+  definitions: [{
+    inputCode: 'STALE', code: 'order.stale', category: 'conflict',
+    messageKey: 'order.stale', retry: 'conditional'
+  }]
+}
+const result = normaliseError(new Error('private'), 'STALE', catalogue,
+  { outcome: 'rejected' }, { publicCode: true, diagnostic: true })
+```
+
+## Exports
+
+- normaliseError(raw, inputCode, catalogue, context?, disclosure?): Result; raw is opaque and never inspected. Source adapters explicitly extract and approve codes before calling.
+- sanitiseError: same signature and safe projections.
+- resolveDefinition(inputCode, catalogue): DefinitionResolution; validates the entire catalogue, rejects duplicate input codes, reports recognised, unknown, invalid or incompatible.
+- classifyError(inputCode, catalogue, context?): resolution plus advisory retry and supplied outcome. Intended for authorised source-side use only; contains matched definition.
+- prepareMessageReference(key, field?): MessageReference; approved token key and optional field, otherwise generic fallback.
+- SCHEMA_VERSION and LIMITS; public types exported from the root.
+
+Catalogue schema 1: source, revision, definitions (inputCode, code, category, messageKey, retry, optional severity and field). Maximum 256 definitions; tokens are 1–96 ASCII letters/digits plus underscore, dot, colon or hyphen, starting alphanumeric. No coercion. Only own data properties are read. Catalogue and context must be trusted caller-created data objects, not proxies or attacker-controlled policy. Raw errors including proxies, cyclic objects and nested causes are never traversed. Code extraction is the source adapter's responsibility. Never pass personal data, secrets or arbitrary provider text as tokens; syntax validation cannot establish confidentiality.
+
+Categories: invalid, unauthenticated, forbidden, not_found, conflict, throttled, unavailable, internal, unclassified. Severity: info, warning, error, critical. Retry: yes, no, conditional, unknown. Outcome: rejected, failed, cancelled, timed_out, uncertain, unknown, not_committed, committed. Only the source can assert outcomes. Retry yes is downgraded to conditional unless the source explicitly asserts retrySafe and a rejected, failed or not_committed outcome. Advice never authorises execution.
+
+Default public and diagnostic projections are generic. Explicit publicCode permits mapped code, category, message key and retry; publicField additionally permits mapped field. Diagnostic permits mapped code, source, revision, category, message key, severity and retry; correlation additionally permits explicitly supplied opaque correlation and cause references. Diagnostic includes the supplied outcome (unknown if absent/invalid). Never send the entire Result to an external client: use only the public projection after source authorisation. Resolution and diagnostic are source-side information. No raw message, stack, payload or cause traversal. Unknown or invalid mappings produce a generic unclassified projection. No translated text, HTTP mapping or arbitrary message parameters in this initial surface.
+
+Maintain code meanings across revisions; incompatible schema versions fail safely. Consumers own mapping revision selection, permissions, tenant scope, disclosure, recovery, commit truth and independent logging/audit/reporting submissions. No implicit dispatch.
