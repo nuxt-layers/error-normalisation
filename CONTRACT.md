@@ -1,6 +1,8 @@
 # Error Normalisation public contract
 
-Package: @nuxt-layers/error-normalisation, initial version 0.1.0. ESM TypeScript source entry point; Node 26 with native type stripping or a TypeScript-aware consumer. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser bundler compatibility is not yet verified.
+Package: @nuxt-layers/error-normalisation, initial version 0.1.0. ESM TypeScript source entry point. Node 26 source-checkout tests use native type stripping; installed consumers use a TypeScript-aware loader (such as tsx) or bundler. Native Node stripping of installed TypeScript dependencies is not a supported consumption path. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser bundler compatibility requires independent verification.
+
+## Install
 
 Install from the accepted repository master following the governing dependency policy. During candidate acceptance use the exact candidate commit.
 
@@ -17,11 +19,19 @@ const result = normaliseError(new Error('private'), 'STALE', catalogue,
   { outcome: 'rejected' }, { publicCode: true, diagnostic: true })
 ```
 
-## Exports
+## Settings
+
+None. Policies are explicit immutable caller inputs.
+
+## Host passes
+
+A source-owned catalogue, an explicitly extracted code and optional trusted context/disclosure. No service, connection or initialisation is required.
+
+## Client and server functions
 
 - normaliseError(raw, inputCode, catalogue, context?, disclosure?): Result; raw is opaque and never inspected. Source adapters explicitly extract and approve codes before calling.
 - sanitiseError: same signature and safe projections.
-- resolveDefinition(inputCode, catalogue): DefinitionResolution; validates the entire catalogue, rejects duplicate input codes, reports recognised, unknown, invalid or incompatible.
+- resolveDefinition(inputCode, catalogue): DefinitionResolution; validates the entire catalogue, rejects duplicate input codes and contradictory meanings for the same stable code, reports recognised, unknown, invalid or incompatible.
 - classifyError(inputCode, catalogue, context?): resolution plus advisory retry and supplied outcome. Intended for authorised source-side use only; contains matched definition.
 - prepareMessageReference(key, field?): MessageReference; approved token key and optional field, otherwise generic fallback.
 - SCHEMA_VERSION and LIMITS; public types exported from the root.
@@ -31,5 +41,19 @@ Catalogue schema 1: source, revision, definitions (inputCode, code, category, me
 Categories: invalid, unauthenticated, forbidden, not_found, conflict, throttled, unavailable, internal, unclassified. Severity: info, warning, error, critical. Retry: yes, no, conditional, unknown. Outcome: rejected, failed, cancelled, timed_out, uncertain, unknown, not_committed, committed. Only the source can assert outcomes. Retry yes is downgraded to conditional unless the source explicitly asserts retrySafe and a rejected, failed or not_committed outcome. Advice never authorises execution.
 
 Default public and diagnostic projections are generic. Explicit publicCode permits mapped code, category, message key and retry; publicField additionally permits mapped field. Diagnostic permits mapped code, source, revision, category, message key, severity and retry; correlation additionally permits explicitly supplied opaque correlation and cause references. Diagnostic includes the supplied outcome (unknown if absent/invalid). Never send the entire Result to an external client: use only the public projection after source authorisation. Resolution and diagnostic are source-side information. No raw message, stack, payload or cause traversal. Unknown or invalid mappings produce a generic unclassified projection. No translated text, HTTP mapping or arbitrary message parameters in this initial surface.
+
+## Permissions
+
+None requested by the library. The caller must authorise all disclosure and correlation.
+
+## Screens
+
+Not applicable. No production GUI, routes or dashboard.
+
+## Headless surface
+
+All root exports above are synchronous and framework-independent.
+
+## You will hit this
 
 Maintain code meanings across revisions; incompatible schema versions fail safely. Consumers own mapping revision selection, permissions, tenant scope, disclosure, recovery, commit truth and independent logging/audit/reporting submissions. No implicit dispatch.
