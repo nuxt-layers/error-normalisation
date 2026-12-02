@@ -76,3 +76,15 @@ test('unconditional retry requires explicit source qualification', () => {
   }
   assert.equal(normaliseError(null,'OTHER',catalogue,{outcome:'uncertain',retrySafe:true},{publicCode:true}).public.retry,'unknown');
 });
+
+test('message parameters are bounded, explicitly approved and never execute accessors', async () => {
+  const { prepareMessageReference } = await import('@nuxt-layers/error-normalisation');
+  const parameters = [{name:'minimum',value:1},{name:'unit',value:'items'},{name:'required',value:true}];
+  assert.deepEqual(prepareMessageReference('order.invalid','quantity',parameters),{key:'order.invalid',field:'quantity',parameters});
+  let touched = false;
+  const hostile = [{name:'private',get value(){touched=true;return 'secret'}}];
+  for (const input of [hostile,[{name:'text',value:'secret text'}],[{name:'n',value:Infinity}],[parameters[0],parameters[0]],Array(17).fill(parameters[0])]) {
+    assert.deepEqual(prepareMessageReference('order.invalid','quantity',input),{key:'order.invalid',field:'quantity'});
+  }
+  assert.equal(touched,false);
+});
