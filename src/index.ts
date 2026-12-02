@@ -1,5 +1,5 @@
 export const SCHEMA_VERSION = 1 as const;
-export const LIMITS = Object.freeze({ token: 96, definitions: 256 });
+export const LIMITS = Object.freeze({ token: 96, definitions: 256, messageParameters: 16 });
 export type Category = 'invalid' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'throttled' | 'unavailable' | 'internal' | 'unclassified';
 export type Retry = 'yes' | 'no' | 'conditional' | 'unknown';
 export type Outcome = 'rejected' | 'failed' | 'cancelled' | 'timed_out' | 'uncertain' | 'unknown' | 'not_committed' | 'committed';
@@ -31,7 +31,8 @@ export interface Disclosure {
   readonly diagnostic?: boolean;
   readonly correlation?: boolean;
 }
-export interface MessageReference { readonly key: string; readonly field?: string }
+export interface MessageParameter { readonly name: string; readonly value: string | number | boolean }
+export interface MessageReference { readonly key: string; readonly field?: string; readonly parameters?: readonly MessageParameter[] }
 export interface Projection {
   readonly schemaVersion: 1;
   readonly code: string;
@@ -101,8 +102,26 @@ export function resolveDefinition(inputCode: unknown, catalogue: Catalogue): Def
     return match ? {resolution:'recognised',source,revision,definition:match} : {resolution:'unknown'};
   } catch { return {resolution:'invalid'}; }
 }
-export function prepareMessageReference(key: unknown, field?: unknown): MessageReference {
-  return token(key) ? {key,...(token(field) ? {field} : {})} : {key:'error.unclassified'};
+/** Parameters are explicitly approved by the caller, never extracted from the raw error. */
+export function prepareMessageReference(key: unknown, field?: unknown, parameters?: readonly MessageParameter[]): MessageReference {
+  if (!token(key)) return {key:'error.unclassified'};
+  const base: MessageReference = {key,...(token(field) ? {field} : {})};
+  if (parameters === undefined) return base;
+  try {
+    if (!Array.isArray(parameters)) return base;
+    const length = own(parameters,'length');
+    if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 1 || length > LIMITS.messageParameters) return base;
+    const approved: MessageParameter[] = [];
+    const seen = new Set<string>();
+    for (let i=0;i<length;i++) {
+      const entry = own(parameters,String(i));
+      const name = own(entry,'name'), value = own(entry,'value');
+      if (!token(name) || seen.has(name) || !(token(value) || typeof value === 'boolean' || (typeof value === 'number' && Number.isSafeInteger(value)))) return base;
+      seen.add(name);
+      approved.push({name,value});
+    }
+    return {...base,parameters:approved};
+  } catch { return base; }
 }
 function fallback(): Projection {
   return {schemaVersion:1,code:'unclassified',category:'unclassified',messageKey:'error.unclassified',retry:'unknown'};
