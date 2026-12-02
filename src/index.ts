@@ -62,7 +62,7 @@ function member<T extends string>(values: readonly T[], value: unknown): value i
   return typeof value === 'string' && (values as readonly string[]).includes(value);
 }
 function token(value: unknown): value is string {
-  return typeof value === 'string' && value.length <= LIMITS.token && /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(value);
+  return typeof value === 'string' && value.length <= LIMITS.token && /^[A-Za-z0-9][A-Za-z0-9_.:-]*(?![\s\S])/.test(value);
 }
 // Only own data properties of trusted policy objects are read; never inspect raw exceptions.
 function own(value: unknown, key: PropertyKey): unknown {
@@ -79,18 +79,22 @@ export type DefinitionResolution = { readonly resolution: Exclude<Resolution,'re
 export function resolveDefinition(inputCode: unknown, catalogue: Catalogue): DefinitionResolution {
   try {
     const version = own(catalogue,'schemaVersion');
-    if (typeof version !== 'number') return {resolution:'invalid'};
+    if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) return {resolution:'invalid'};
     if (version !== SCHEMA_VERSION) return {resolution:'incompatible'};
     const source = own(catalogue,'source'), revision = own(catalogue,'revision'), entries = own(catalogue,'definitions');
     if (!token(source) || !token(revision) || !Array.isArray(entries)) return {resolution:'invalid'};
     const length = own(entries,'length');
     if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 0 || length > LIMITS.definitions) return {resolution:'invalid'};
     const seen = new Set<string>();
+    const meanings = new Map<string, Definition>();
     let match: Definition | undefined;
     for (let i=0;i<length;i++) {
       const entry = definition(own(entries,String(i)));
       if (!entry || seen.has(entry.inputCode)) return {resolution:'invalid'};
       seen.add(entry.inputCode);
+      const previous = meanings.get(entry.code);
+      if (previous && (previous.category !== entry.category || previous.messageKey !== entry.messageKey || previous.retry !== entry.retry || previous.severity !== entry.severity || previous.field !== entry.field)) return {resolution:'invalid'};
+      meanings.set(entry.code, entry);
       if (entry.inputCode === inputCode) match = entry;
     }
     if (!token(inputCode)) return {resolution: inputCode === undefined ? 'unknown' : 'invalid'};
