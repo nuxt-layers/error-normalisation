@@ -1,10 +1,10 @@
 # Error Normalisation public contract
 
-Package: @nuxt-layers/error-normalisation, initial version 0.1.0. ESM TypeScript source entry point. Node 26 source-checkout tests use native type stripping; installed consumers use a TypeScript-aware loader (such as tsx) or bundler. Native Node stripping of installed TypeScript dependencies is not a supported consumption path. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser bundler compatibility requires independent verification.
+Package: @nuxt-layers/error-normalisation, initial version 0.1.0. Compiled ESM JavaScript runtime with TypeScript declarations at the package root. The canonical TypeScript source is retained; Node and browser bundlers consume the generated JavaScript rather than installed raw TypeScript. No consumer-side compilation or install scripts are required. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser and Nuxt/Nitro compatibility require independent consumer verification.
 
 ## Install
 
-Install from the accepted repository master following the governing dependency policy. During candidate acceptance use the exact candidate commit.
+Install from the accepted repository master following the governing dependency policy. During candidate acceptance use the exact candidate commit. Development: `pnpm build` regenerates `runtime/index.js` and `runtime/index.d.ts` using the pinned TypeScript compiler. Both files are committed with source changes; CI rebuilds and checks for drift before testing package exports.
 
 ```ts
 import { normaliseError, type Catalogue } from '@nuxt-layers/error-normalisation'
