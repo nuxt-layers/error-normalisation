@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": false,
     "noEmitOnError": true,
-    "rootDir": "./src",
+    "rootDir": "./shared",
     "outDir": "./runtime",
     "declaration": true
   }
