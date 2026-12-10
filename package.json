@@ -12,7 +12,7 @@
   },
   "files": [
     "runtime",
-    "src",
+    "shared",
     "CONTRACT.md",
     "README.md",
     "LICENSE"
