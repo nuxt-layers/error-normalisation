@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/error-normalisation",
+  "version": "0.1.0",
+  "classification": "technical",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "1",
+      "interfaces": [
+        "resolve-definition",
+        "classify-error",
+        "normalise-error",
+        "sanitise-error",
+        "prepare-message-reference",
+        "preserve-correlation",
+        "format-standard-error",
+        "qualify-retry-advice"
+      ]
+    }
+  ],
+  "requires": [],
+  "publicExports": ["."]
+}
