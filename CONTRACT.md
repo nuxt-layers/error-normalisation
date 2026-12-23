@@ -1,6 +1,6 @@
 # Error Normalisation public contract
 
-Package: @nuxt-layers/error-normalisation, initial version 0.1.0. Compiled ESM JavaScript runtime with TypeScript declarations at the package root. The canonical TypeScript source is retained; Node and browser bundlers consume the generated JavaScript rather than installed raw TypeScript. No consumer-side compilation or install scripts are required. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser and Nuxt/Nitro compatibility require independent consumer verification.
+Package: @nuxt-layers/error-normalisation, initial version 0.1.0. Compiled ESM JavaScript runtime with TypeScript declarations at the package root. The canonical TypeScript source is retained in `shared/`; Node and browser bundlers consume the generated JavaScript rather than installed raw TypeScript. No consumer-side compilation or install scripts are required. No runtime dependencies, initialisation, storage, network, framework or service calls. Browser and Nuxt/Nitro compatibility require independent consumer verification.
 
 ## Install
 
