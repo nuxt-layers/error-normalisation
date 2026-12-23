@@ -10,6 +10,7 @@ Work within the authorised scope; preserve unrelated work and report evidence, l
 
 `@nuxt-layers/error-normalisation` is a synchronous, stateless, framework-independent library that turns source-owned error facts into safe public and diagnostic results. It owns the shared error shapes and transformation rules only. The source owns catalogues, codes, outcomes, disclosure authority, recovery, transport, wording and evidence.
 
+- **Canonical records.** Build from the approved conceptual design and [CONTRACT.md](CONTRACT.md). Existing code and tests show what is there, not what is required; rebuild where they differ.
 - **Contract first.** [CONTRACT.md](CONTRACT.md) is authoritative. Its opening status table alone records what the package lacks or does differently. A change to public behaviour, or to what is implemented, updates it in the same pull request.
 - **Never add** runtime or peer dependencies, install scripts, I/O, global state, caches, clocks, randomness, logging, events, provider adapters, HTTP endpoints, framework integration or message wording.
 - **Never read** a raw error. Never weaken default denial or return a more disclosing result on failure.

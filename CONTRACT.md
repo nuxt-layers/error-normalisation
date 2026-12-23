@@ -13,6 +13,7 @@
 | **Implemented** | Package version `0.1.0` on `master` provides the subset in the table below |
 | **Released** | No |
 | **Verified** | The target contract is not verified |
+| **Canonical records** | The approved Error Normalisation conceptual design and this contract. The implementation is built from them; existing code is not an authority |
 | **Discovery interfaces** | `resolve-definition`, `classify-error`, `normalise-error`, `sanitise-error`, `prepare-message-reference`, `preserve-correlation`, `format-standard-error`, `qualify-retry-advice` |
 
 ### Implemented package compared with this contract
@@ -24,7 +25,7 @@
 | Disclosure | `publicCode`, `publicField`, `diagnostic`, `correlation` | Every other choice. **`0.1.0` ignores them**: `diagnosticCorrelation: false` and `diagnosticCause: false` do not withhold a reference when `correlation` is `true` |
 | Validation | Required fields and token syntax | `0.1.0` treats an accessor on `severity` or `field` as absent instead of rejecting the definition |
 | Limits | `LIMITS.token`, `definitions`, `messageParameters` | The other `LIMITS` members |
-| Runtime (§1) | Compiled ESM with declarations | Package metadata declares a higher Node.js minimum than §1 |
+| Runtime (§1) | As specified | None |
 
 Calling the request-record form on `0.1.0` returns the generic `invalid` result. Code against this contract and use a test double (§8.5), never a permissive stub, for what is missing.
 
@@ -42,8 +43,8 @@ import { normaliseError, type Catalogue } from '@nuxt-layers/error-normalisation
 
 - One entry point, the package root. No other import path is public.
 - Native ECMAScript modules with TypeScript declarations. No CommonJS build.
-- No runtime or peer dependencies, install scripts, consumer compilation, Nuxt, Nitro or Vue.
-- Node.js 22 or later, and browsers that support ECMAScript 2022. Works in Nuxt and Nitro hosts as an ordinary dependency.
+- No runtime or peer dependencies, install scripts, consumer compilation, Nuxt, Nitro or Vue. An install from the repository contains ready-to-run JavaScript and declarations, so generated output is committed with its source.
+- Node.js 26 or later, and browsers that support ECMAScript 2022. Works in Nuxt and Nitro hosts as an ordinary dependency.
 - No composition call, plugin, registration, initialisation or shutdown.
 
 A library that exposes this package's types in its own interface should declare it as a peer dependency, so that a host holds one copy.
