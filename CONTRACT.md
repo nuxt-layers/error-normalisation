@@ -6,28 +6,28 @@
 
 | | |
 |---|---|
-| **Lifecycle** | **Target contract.** Part of it is implemented; it is not evidence of release or verification |
+| **Lifecycle** | **Proposed seven-operation target (draft).** G1 and target-contract owner acceptance are pending. This candidate is not a release or verification record. |
 | **Artefact** | `error-normalisation`: stateless technical library, framework-independent |
 | **Package** | `@nuxt-layers/error-normalisation` |
 | **Contract** | `ErrorNormalisation`, version `1.0.0-target`; catalogue schema `1` |
-| **Implemented** | Package version `0.1.0` on `master` provides the subset in the table below |
+| **Implemented** | Candidate TypeScript source implements the seven-operation target; compiled runtime and declarations are still the partial 0.1.0 baseline until genuine CI/owner generation. Not verified. |
 | **Released** | No |
 | **Verified** | The target contract is not verified |
-| **Canonical records** | The approved Error Normalisation conceptual design and this contract. The implementation is built from them; existing code is not an authority |
-| **Discovery interfaces** | `resolve-definition`, `classify-error`, `normalise-error`, `sanitise-error`, `prepare-message-reference`, `preserve-correlation`, `format-standard-error`, `qualify-retry-advice` |
+| **Canonical records** | The accepted eight-operation architecture remains authoritative until G1 reconciles it with this proposed target. This draft is authorised for preparation only; do not merge or adopt before G1 and target-contract approval. |
+| **Discovery interfaces** | `resolve-definition`, `classify-error`, `normalise-error`, `sanitise-error`, `prepare-message-reference`, `format-standard-error`, `qualify-retry-advice` |
 
-### Implemented package compared with this contract
+### Checked-in packaged baseline compared with this proposed contract
 
 | Area | Available in `0.1.0` as specified | Differs or not yet available |
 |---|---|---|
-| Operations (§4) | `resolveDefinition`, `classifyError`, positional `normaliseError` and `sanitiseError`, `prepareMessageReference` with up to three arguments | Request-record form of `normaliseError` and `sanitiseError`; `qualifyRetryAdvice`, `preserveCorrelation`, `formatStandardError` |
+| Operations (§4) | `resolveDefinition`, `classifyError`, positional `normaliseError` and `sanitiseError`, `prepareMessageReference` with up to three arguments | Request-record form of `normaliseError` and `sanitiseError`; `qualifyRetryAdvice`, `formatStandardError` |
 | Fields | All fields not named opposite | `correctionMessageKey`; `Context.parameters`; `parameters`, `source` and `outcome` in the public view; `field` and `parameters` in the diagnostic view |
 | Disclosure | `publicCode`, `publicField`, `diagnostic`, `correlation` | Every other choice. **`0.1.0` ignores them**: `diagnosticCorrelation: false` and `diagnosticCause: false` do not withhold a reference when `correlation` is `true` |
 | Validation | Required fields and token syntax | `0.1.0` treats an accessor on `severity` or `field` as absent instead of rejecting the definition |
 | Limits | `LIMITS.token`, `definitions`, `messageParameters` | The other `LIMITS` members |
 | Runtime (§1) | As specified | None |
 
-Calling the request-record form on `0.1.0` returns the generic `invalid` result. Code against this contract and use a test double (§8.5), never a permissive stub, for what is missing.
+Calling the request-record form on the checked-in 0.1.0 runtime returns the generic `invalid` result. The draft source changes are not distributable until CI or the owner regenerates runtime and declarations and verifies conformance. Do not use this draft as an accepted dependency.
 
 Words follow their RFC 2119 meaning: **must** is mandatory, **should** recommended, **may** optional.
 
@@ -213,11 +213,6 @@ export type DefinitionResolution =
 export type Classification =
   DefinitionResolution & { readonly retry: Retry; readonly outcome: Outcome }
 
-export interface CorrelationReferences {
-  readonly correlation?: string
-  readonly cause?: string
-}
-
 export interface ResponseFacts {
   readonly status: number                    // integer 400 to 599
   readonly title: string
@@ -356,11 +351,7 @@ When the lookup is not `recognised`, `public` is the generic projection and `dia
 
 If projection itself fails, both views are generic, `resolution` is `invalid` and an already validated outcome is kept.
 
-### 4.7 Disclosure and `preserveCorrelation`
-
-```ts
-export declare function preserveCorrelation(context?: Context, disclosure?: Disclosure): CorrelationReferences
-```
+### 4.7 Disclosure and private diagnostic reference projection
 
 - Only an own data property equal to boolean `true` grants a choice. Everything else denies.
 - Public approvals never grant diagnostic disclosure, or the reverse.
@@ -369,7 +360,7 @@ export declare function preserveCorrelation(context?: Context, disclosure?: Disc
 - A reference is included only if it is a valid token; each is checked independently.
 - References never appear in a public view. No identifier, timestamp or identity is generated.
 
-`preserveCorrelation` applies these rules without a catalogue and returns `{}`, or one or both references. It grants no disclosure and identifies nothing.
+The private projection is performed only during normalisation of a recognised mapping with diagnostic approval. It is not a callable public operation, generates nothing, and neither registers, retains, retrieves nor persists references. Sanitisation uses the same path. Generic or public views never include references.
 
 ### 4.8 `prepareMessageReference`
 
@@ -485,7 +476,7 @@ A screen presenting these results belongs to the consumer and **must**:
 - `publicField`, `publicSource` and the rest do nothing without `publicCode`.
 - A diagnostic view is rejected by `formatStandardError` once it carries `revision`, `severity` or a reference.
 - `detail` cannot contain line breaks.
-- The library does not log, emit or retry. The source decides what to record and calls Logging, Audit or Observability through their contracts. If that delivery fails, keep the source outcome and do not normalise the delivery failure recursively.
+- The library does not log, emit or retry. The source decides what to record and calls Logging, Audit or Observability through their contracts. If that delivery fails, keep the source outcome and do not normalise the delivery failure recursively. The source selects authorised diagnostic events, accountable assertions and technical observations separately under their owners' public contracts; a projection is not an admitted record. Hand-off, pending and uncertain receipts do not establish durable commitment or accountable custody. Preserve mandatory evidence/refusal/hold rules and independent receipt reconciliation using immutable source identities; never substitute telemetry or logging for audit, fabricate custody or replay domain work to obtain a receipt. Providers own retention, access and disposition.
 
 ### 8.2 Relationships
 
@@ -511,7 +502,7 @@ Sources publish catalogues conforming to §4.2 and need not import this package 
 - The positional form, the three-argument message reference and `correlation` are retained and not deprecated.
 - A catalogue of another schema version is `incompatible`, never guessed at.
 - Sources keep a stable code's meaning across catalogue revisions and change `revision` when definitions change.
-- Some consumers declare the exact peer version `0.1.0`. Change the package version only after they accept the new one.
+- Some consumers declare the exact peer version `0.1.0`. Change the package version only after they accept the new one. The reviewed 0.1.0 source, runtime and declarations contain five callable operations and no standalone correlation operation or helper-only public type. Actual affected consumer evidence has not been obtained; G1 and compatibility approval remain pending.
 
 Two changes from `0.1.0` can reject input it accepted: a catalogue using `correctionMessageKey` with a non-token or with aliases that disagree on it, and an accessor on `severity` or `field`. Data-only catalogues that do not use `correctionMessageKey` are unaffected.
 
@@ -562,7 +553,7 @@ const Q = { inputCode: 'QTY', code: 'order.quantity', category: 'invalid',
 | V12 | `{inputCode: 'QTY', disclosure: {publicField: true}}` | public `G` |
 | V13 | `{inputCode: 'TIMEOUT', context: {correlation: 'trace-1', cause: 'cause-1'}, disclosure: {diagnostic: true, correlation: true}}` | diagnostic: `order.timeout`, `unavailable`, `retry 'conditional'`, `source 'orders'`, `revision '1'`, `outcome 'unknown'`, `severity 'error'`, both references; public `G` |
 | V14 | V13 with `diagnosticCause: false` added | As V13 without `cause` |
-| V15 | `preserveCorrelation({correlation: 'trace-1'}, {correlation: true})` | `{}` |
+| V15 | `{inputCode: 'TIMEOUT', context: {correlation: 'trace-1', cause: 'cause-1'}, disclosure: {correlation: true}}` | `recognised`; public `G`; diagnostic `G` + `outcome: 'unknown'`; neither reference |
 | V16 | `prepareMessageReference('bad key', 'quantity')` | `{key: 'error.unclassified'}` |
 | V17 | `prepareMessageReference('order.quantity', 'quantity', [{name: 'unit', value: 'two words'}], 'order.quantity.correct')` | `key`, `field`, `correctionMessageKey`; no `parameters` |
 | V18 | `formatStandardError(V11.public, {status: 422, title: 'Unprocessable Content'})` | `formatted`; `type 'about:blank'`, the status, the title and every V11 public field |
@@ -574,7 +565,7 @@ const Q = { inputCode: 'QTY', code: 'order.quantity', category: 'invalid',
 
 An implementation conforms when all of the following are demonstrated through the package root alone:
 
-1. Every export, type and rule of §2 and §4, including all vectors and both call forms, with `Parameters` and `ReturnType` of the positional overload unchanged.
+1. Exactly seven public callable operations; no public correlation helper or alternative entry point. Every export, type and rule of §2 and §4, including all vectors and both call forms, with `Parameters` and `ReturnType` of the positional overload unchanged.
 2. Independent Node and browser consumers install and run it with this document, without a framework, dependencies or setup.
 3. Catalogues at empty, typical, maximum and oversized sizes; sparse lists, inherited properties, accessors, malformed tokens and unsupported versions; cyclic raw errors and hostile raw proxies are never read.
 4. Default denial, independent approvals, legacy precedence, and no public or diagnostic field beyond those specified.
