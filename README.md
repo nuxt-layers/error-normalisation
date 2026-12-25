@@ -16,7 +16,7 @@ A small, stateless TypeScript library that turns an artefact's own error codes i
 
 ## Status
 
-Only part of the contract is implemented. The status table at the top of [CONTRACT.md](CONTRACT.md) lists exactly what works today.
+Draft candidate: seven-operation TypeScript source and contract prepared for review; G1 and target-contract approval are outstanding. The committed runtime is the existing partial 0.1.0 baseline until CI/owner regeneration. Do not merge or adopt the candidate before the required approvals and checks. See [CONTRACT.md](CONTRACT.md) and [test specification](docs/test-specification.md).
 
 ## Getting started
 
